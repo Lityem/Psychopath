@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Psychopathy Traits Quiz (Educational)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121a2b;
+      --ink:#e6e9f2;
+      --muted:#9aa3b2;
+      --primary:#6d8dff;
+      --accent:#4ade80;
+      --danger:#f87171;
+      --ring:rgba(109,141,255,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;background:linear-gradient(180deg,#0b1220, #0f172a);
+      color:var(--ink);font:500 16px/1.6 ui-sans-serif,system-ui,Segoe UI,Roboto,Ubuntu,Apple Color Emoji,Segoe UI Emoji;
+      -webkit-font-smoothing:antialiased; padding:32px 16px
+    }
+    .wrap{max-width:880px;margin:auto}
+    .card{
+      background:var(--card);border:1px solid rgba(255,255,255,.06);
+      border-radius:16px; padding:22px 20px; box-shadow:0 10px 30px rgba(0,0,0,.25)
+    }
+    h1{font-size:28px;margin:0 0 8px}
+    .sub{color:var(--muted);margin:0 0 16px}
+    .badge{display:inline-flex;gap:8px;align-items:center;color:#0a0f1c;background:var(--accent);
+      border-radius:999px;padding:6px 10px;font-weight:700;font-size:12px;letter-spacing:.3px;margin:8px 0 18px}
+    .disclaimer{
+      background:rgba(250,204,21,.08);border:1px dashed rgba(250,204,21,.4);
+      color:#fde68a;padding:10px 12px;border-radius:12px;font-size:14px;margin:8px 0 18px
+    }
+    .progress{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 18px
+    }
+    .bar{flex:1;height:10px;background:#0b1020;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+    .bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),#9c7cff);transition:width .25s ease}
+    .q{
+      border-top:1px solid rgba(255,255,255,.06);padding-top:18px;margin-top:18px
+    }
+    .q h3{margin:0 0 12px;font-size:16px;font-weight:700}
+    .opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+    .opt{
+      display:flex;align-items:center;gap:8px;background:#0c1426;border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;padding:10px;cursor:pointer;transition:transform .05s ease,border-color .15s ease
+    }
+    .opt:hover{transform:translateY(-1px);border-color:var(--primary)}
+    input[type="radio"]{accent-color:var(--primary);transform:scale(1.15)}
+    .scale-hint{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:8px}
+    .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+    button{
+      background:var(--primary);color:white;border:0;padding:12px 16px;border-radius:12px;
+      font-weight:800;letter-spacing:.3px;cursor:pointer;transition:filter .15s ease, transform .06s ease;
+      box-shadow:0 6px 18px var(--ring)
+    }
+    button:hover{filter:brightness(1.05)}
+    button:active{transform:translateY(1px)}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--ink);box-shadow:none}
+    .danger{background:var(--danger)}
+    .error{color:#fecaca;margin-top:8px;display:none}
+    .hidden{display:none}
+    .result{
+      margin-top:20px;padding:16px;border-radius:14px;background:#0b1428;border:1px solid rgba(255,255,255,.08)
+    }
+    .grid-2{display:grid;grid-template-columns:1fr;gap:12px}
+    @media (min-width:760px){.grid-2{grid-template-columns:1fr 1fr}}
+    .tag{display:inline-block;background:#0d1a33;border:1px solid rgba(255,255,255,.06);padding:6px 10px;border-radius:999px;font-size:12px;color:var(--muted)}
+    .score{font-size:28px;font-weight:900}
+    a.link{color:#bfdbfe;text-decoration:underline dotted}
+    footer{color:var(--muted);font-size:12px;margin-top:14px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Psychopathy Traits Quiz</h1>
+      <p class="sub">Fast, anonymous, educational. 20 statements · 1–2 minutes</p>
+      <span class="badge">⚡ Runs fully offline</span>
+      <div class="disclaimer">⚠️ This is <b>not</b> a diagnosis. It’s a learning tool about traits commonly discussed in research. If you’re worried about your results or behavior, consider speaking with a licensed mental-health professional.</div>
+
+      <div class="progress">
+        <div id="progressText">Answered 0 / 20</div>
+        <div class="bar" aria-hidden="true"><span id="progressBar"></span></div>
+      </div>
+
+      <form id="quiz" novalidate></form>
+
+      <div class="btns">
+        <button id="submitBtn" type="button">Calculate Score</button>
+        <button id="resetBtn" type="button" class="ghost">Reset</button>
+        <button id="printBtn" type="button" class="ghost">Print</button>
+      </div>
+      <div id="error" class="error">Please answer every question before continuing.</div>
+
+      <div id="result" class="result hidden" aria-live="polite"></div>
+
+      <footer>
+        Made with ❤️ for learning. Items are generic and do <i>not</i> replicate any proprietary instrument (e.g., PCL-R/LSRP). Lower total = fewer endorsed traits; higher total = more endorsed traits.
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // —————— Config ——————
+    const QUESTIONS = [
+      "I often do things on the spur of the moment.",
+      "I rarely feel guilt, even when my actions hurt others.",
+      "I’m good at charming people to get what I want.",
+      "Rules don’t really apply to me.",
+      "I get bored easily and need constant stimulation.",
+      "I lie when it’s convenient.",
+      "I have a hard time empathizing with other people’s feelings.",
+      "I take risks without thinking about consequences.",
+      "I get frustrated when others try to control me.",
+      "I use people to achieve my goals.",
+      "I feel calm when others are upset around me.",
+      "I blame others for my problems.",
+      "I enjoy outsmarting authority.",
+      "Hurting someone emotionally wouldn’t bother me much.",
+      "I act without planning ahead.",
+      "I feel superior to most people.",
+      "I manipulate situations to my advantage.",
+      "I don’t really learn from my mistakes.",
+      "I value winning over fairness.",
+      "I would break the law if I knew I wouldn’t get caught."
+    ];
+    const SCALE_LABELS = ["Strongly Disagree","Disagree","Neutral","Agree","Strongly Agree"];
+
+    // —————— Render questions ——————
+    const form = document.getElementById("quiz");
+    const resultBox = document.getElementById("result");
+    const errorBox = document.getElementById("error");
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+
+    function makeId(i, v){ return `q${i}_v${v}`; }
+
+    function render(){
+      form.innerHTML = "";
+      QUESTIONS.forEach((q, i) => {
+        const field = document.createElement("fieldset");
+        field.className = "q";
+        field.innerHTML = `
+          <legend><h3>${i+1}. ${q}</h3></legend>
+          <div class="opts" role="radiogroup" aria-label="Question ${i+1}">
+            ${[1,2,3,4,5].map(v => `
+              <label class="opt" for="${makeId(i,v)}">
+                <input type="radio" id="${makeId(i,v)}" name="q${i}" value="${v}" />
+                <span>${SCALE_LABELS[v-1]}</span>
+              </label>
+            `).join("")}
+          </div>
+          <div class="scale-hint"><span>${SCALE_LABELS[0]}</span><span>${SCALE_LABELS[4]}</span></div>
+        `;
+        form.appendChild(field);
+      });
+    }
+    render();
+
+    // —————— Progress tracking ——————
+    function getAnswers(){
+      const values = [];
+      for(let i=0;i<QUESTIONS.length;i++){
+        const sel = form.querySelector(`input[name="q${i}"]:checked`);
+        values.push(sel ? Number(sel.value) : null);
+      }
+      return values;
+    }
+
+    function updateProgress(){
+      const answers = getAnswers();
+      const done = answers.filter(v => v !== null).length;
+      progressText.textContent = `Answered ${done} / ${QUESTIONS.length}`;
+      const pct = Math.round((done / QUESTIONS.length) * 100);
+      progressBar.style.width = pct + "%";
+    }
+
+    form.addEventListener("change", updateProgress);
+    updateProgress();
+
+    // —————— Validation ——————
+    function firstMissingIndex(){
+      const answers = getAnswers();
+      return answers.findIndex(v => v === null);
+    }
+
+    function scrollToQuestion(i){
+      const target = form.querySelectorAll(".q")[i];
+      if (target){
+        target.scrollIntoView({behavior:"smooth", block:"center"});
+        target.style.outline = "2px solid #f87171";
+        setTimeout(()=> target.style.outline = "none", 1200);
+      }
+    }
+
+    // —————— Scoring & Messaging ——————
+    function scoreToBand(total){
+      // Min = 20, Max = 100 (20 items * 1..5)
+      if (total <= 40) return {band:"Low", tone:"You endorsed few of these traits.", color:"#22c55e"};
+      if (total <= 60) return {band:"Average", tone:"About typical for the general population.", color:"#60a5fa"};
+      if (total <= 80) return {band:"Elevated", tone:"You endorsed more traits than average.", color:"#f59e0b"};
+      return {band:"Very High", tone:"You strongly endorsed many traits.", color:"#ef4444"};
+    }
+
+    function showResult(total){
+      const min=20, max=100;
+      const pct = Math.round(((total - min) / (max - min)) * 100);
+      const {band, tone, color} = scoreToBand(total);
+
+      resultBox.classList.remove("hidden");
+      resultBox.innerHTML = `
+        <div class="grid-2">
+          <div>
+            <div class="tag">Your total</div>
+            <div class="score" style="color:${color}">${total} / 100</div>
+            <div class="tag" style="margin-top:8px">~${pct}% of maximum endorsement</div>
+          </div>
+          <div>
+            <div class="tag">Interpretation</div>
+            <p style="margin:6px 0 8px"><b>${band}</b> — ${tone}</p>
+            <ul style="margin:0 0 10px 18px">
+              <li>High scores mean stronger agreement with traits often discussed in psychopathy research.</li>
+              <li>This quiz is <b>not</b> diagnostic. Context and professional assessment matter.</li>
+            </ul>
+            <p style="margin:0">If you’re concerned, consider speaking with a licensed professional, or read more via reputable sources (e.g., your country’s mental-health services or <a class="link" href="https://www.who.int/health-topics/mental-health" target="_blank" rel="noopener">WHO</a>).</p>
+          </div>
+        </div>
+      `;
+      resultBox.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+
+    // —————— Buttons ——————
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      errorBox.style.display = "none";
+      const miss = firstMissingIndex();
+      if (miss !== -1){
+        errorBox.style.display = "block";
+        scrollToQuestion(miss);
+        return;
+      }
+      const answers = getAnswers();
+      const total = answers.reduce((a,b)=>a+b,0);
+      showResult(total);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      form.querySelectorAll('input[type="radio"]').forEach(i=> i.checked = false);
+      resultBox.classList.add("hidden");
+      resultBox.innerHTML = "";
+      errorBox.style.display = "none";
+      updateProgress();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    // Accessibility: keyboard focus outline on mouse users too (nice touch)
+    document.addEventListener("keydown", e => {
+      if (e.key === "Tab") document.body.classList.add("kbd");
+    });
+  </script>
+</body>
+</html>
